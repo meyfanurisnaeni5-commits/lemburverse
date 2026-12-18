@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lemburverse: Jawara SPLDV</title>
+<meta name="claude:search" content="Game edukasi petualangan berlatar kampung Sunda untuk belajar Sistem Persamaan Linear Dua Variabel kelas IX. Pemain menggerakkan avatar berpakaian pangsi dan iket, mendatangi warga, lalu menyelesaikan misi melalui empat gerbang pemecahan masalah Polya. Tampilan peta kampung dua dimensi dengan rumah panggung, leuit, sawah, pasar, dan jembatan bambu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b1d12;--paper:#fff8ea;--hijau:#2e7d32;--tanah:#8d5a2b;--emas:#f4b400;--merah:#c0392b;--biru:#1f6f8b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1d3b2a;color:var(--ink);font:16px/1.5 "Baloo 2",system-ui,sans-serif;overflow:hidden;height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#cv{display:block;width:100vw;height:100vh;touch-action:none}
+.hud{position:fixed;top:8px;left:8px;right:8px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.chip{background:rgba(43,29,18,.85);color:#fff;border-radius:12px;padding:4px 12px;font-weight:700;pointer-events:auto}
+.chip b{color:var(--emas)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--hijau);color:#fff}
+button:focus-visible{outline:3px solid var(--emas);outline-offset:2px}
+button.alt{background:var(--tanah)}button.ghost{background:#eadcc2;color:var(--ink)}
+#talk{position:fixed;right:16px;bottom:24px;display:none;background:var(--emas);color:var(--ink);font-size:18px;box-shadow:0 4px 0 #a37800}
+#joy{position:fixed;left:20px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.4);touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.75)}
+.ov{position:fixed;inset:0;background:rgba(20,12,5,.6);display:none;align-items:center;justify-content:center;padding:12px;z-index:5}
+.ov.on{display:flex}
+.card{background:var(--paper);border-radius:20px;max-width:680px;width:100%;max-height:92vh;overflow:auto;padding:20px;border:4px solid var(--tanah);box-shadow:0 10px 0 rgba(0,0,0,.25)}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0 0 6px;color:var(--hijau)}
+h2{font-size:26px;line-height:1.1;margin:0 0 8px;color:var(--tanah)}
+.gates{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}
+.gate{flex:1 1 120px;text-align:center;border-radius:10px;padding:4px;background:#eadcc2;font-size:14px;font-weight:700}
+.gate.now{background:var(--emas)}.gate.ok{background:#a5d6a7}
+.story{background:#fff;border-left:6px solid var(--emas);padding:10px 12px;border-radius:10px;margin-bottom:10px}
+.eq{font-family:"Baloo 2",monospace;font-size:20px;font-weight:700;background:#f3e6cc;border-radius:10px;padding:6px 12px;display:inline-block;margin:4px 0}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{background:#fff;color:var(--ink);border:2px solid #d6c3a0;text-align:left}
+.opts button:hover{border-color:var(--hijau)}
+input{font:inherit;font-size:18px;padding:8px 10px;border-radius:10px;border:2px solid #d6c3a0;width:180px;min-height:44px}
+.fb{margin-top:10px;padding:8px 12px;border-radius:10px;display:none}
+.fb.bad{display:block;background:#fde2df;color:#7a1d12}.fb.good{display:block;background:#dff3e0;color:#1b5e20}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:44px;padding:0}
+.sw button.sel{outline:3px solid var(--ink)}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #d6c3a0;padding:6px;text-align:center}
+#gcv{width:100%;max-width:420px;aspect-ratio:1;background:#fff;border-radius:10px;border:2px solid #d6c3a0;display:block}
+.toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--emas);padding:8px 18px;border-radius:14px;font-weight:800;display:none;z-index:9}
+.small{font-size:13px;opacity:.8}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:340px;margin-top:10px}
+.pad button{background:#fff;color:var(--ink);border:2px solid #d6c3a0;font-size:20px;padding:6px}
+.pad .ok{background:var(--hijau);color:#fff;border-color:var(--hijau)}
+.live{font-weight:800;color:var(--hijau);min-height:24px}
+input.sel{border-color:var(--emas);background:#fffbe6}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud">
+  <span class="chip" id="hName">Jawara</span>
+  <span class="chip">XP <b id="hXp">0</b></span>
+  <span class="chip">Pangkat <b id="hRank">Bronze</b></span>
+  <span class="chip">Misi <b id="hDone">0/4</b></span>
+  <button class="chip" id="bKitab" style="background:var(--biru)">📜 Kitab Konsep</button>
+  <button class="chip" id="bRekap" style="background:var(--tanah)">📊 Rekap</button>
+</div>
+<div id="joy"><div id="knob"></div></div>
+<button id="talk">💬 Bicara</button>
+<div class="toast" id="toast"></div>
+
+<div class="ov on" id="start"><div class="card">
+  <h1>Lemburverse</h1>
+  <h2>Jawara SPLDV</h2>
+  <p>Kampung kita kedatangan banyak teka-teki! Warga lembur butuh <b>Jawara</b> yang bisa memecahkan masalah dengan <b>Sistem Persamaan Linear Dua Variabel</b>. Datangi warga yang ada tanda <b>!</b> di kepalanya, lalu lewati 4 gerbang: <b>Pahami → Rencanakan → Laksanakan → Periksa Kembali</b>.</p>
+  <div class="row"><label for="inName"><b>Nama Jawara:</b></label><input id="inName" maxlength="16" placeholder="Nama kamu"></div>
+  <p><b>Warna iket:</b></p><div class="sw" id="swIket"></div>
+  <p><b>Warna baju pangsi:</b></p><div class="sw" id="swBaju"></div>
+  <p class="small">Kerjakan tiap soal di buku tulis dulu (tulis Diketahui, Ditanya, langkah, dan kesimpulan), lalu masukkan jawabannya di sini. Gerak: tombol panah/WASD atau joystick; bicara: tombol E atau 💬.</p>
+  <div class="row"><button id="bStart">Mulai Petualangan ▶</button></div>
+</div></div>
+
+<div class="ov" id="mis"><div class="card" id="misCard"></div></div>
+<div class="ov" id="kitab"><div class="card">
+  <h2>📜 Kitab Konsep SPLDV</h2>
+  <p><b>Persamaan linear dua variabel (PLDV)</b> adalah persamaan linear yang memiliki dua variabel, bentuknya <span class="eq">ax + by = c</span> (a dan b tidak keduanya nol). Jika x dan y bilangan real, penyelesaiannya tak hingga banyaknya dan grafiknya berupa garis lurus.</p>
+  <p><b>Sistem persamaan linear dua variabel (SPLDV)</b> terdiri atas dua PLDV. Penyelesaiannya adalah pasangan berurutan (x, y) yang memenuhi <b>kedua</b> persamaan sekaligus, yaitu titik potong kedua grafiknya.</p>
+  <p><b>Banyak penyelesaian:</b></p>
+  <ul><li>Gradien berbeda → garis berpotongan → <b>tepat satu</b> penyelesaian.</li>
+  <li>Gradien sama, konstanta berbeda → garis sejajar → <b>tidak memiliki</b> penyelesaian.</li>
+  <li>Persamaan yang satu kelipatan yang lain → garis berimpit → <b>tak hingga</b> penyelesaian (tetapi tidak semua pasangan (x, y) adalah penyelesaiannya).</li></ul>
+  <p><b>Metode grafik:</b> (1) gambar kedua grafik pada satu bidang Kartesius, (2) tentukan perkiraan titik potong, (3) periksa kembali dengan memasukkan nilai x dan y ke setiap persamaan.</p>
+  <p><b>Metode substitusi:</b> (1) nyatakan salah satu variabel dalam variabel lain, (2) substitusikan ke persamaan lain, (3) substitusikan nilai yang diperoleh untuk mencari variabel lainnya. Paling mudah jika ada variabel berkoefisien 1.</p>
+  <p><b>Metode eliminasi:</b> samakan koefisien salah satu variabel (kalikan persamaan dengan bilangan yang sesuai), lalu kurangkan atau jumlahkan kedua persamaan sehingga variabel itu hilang. Ulangi untuk variabel lainnya.</p>
+  <p><b>Metode campuran:</b> eliminasi salah satu variabel, lalu substitusikan nilainya ke salah satu persamaan.</p>
+  <p class="small">Ringkasan dari Buku Panduan Guru Matematika SMP/MTs Kelas IX, Bab I Sistem Persamaan Linear Dua Variabel.</p>
+  <button data-close="kitab">Tutup</button>
+</div></div>
+<div class="ov" id="rekap"><div class="card" id="rekapCard"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rp=n=>'Rp'+n.toLocaleString('id-ID');
+const num=s=>{s=String(s).toLowerCase().trim().replace(/[\s]/g,'').replace(/^rp/,'').replace(/[−–—]/g,'-');let k=1;if(/(rb|ribu|k)$/.test(s)){k=1000;s=s.replace(/(rb|ribu|k)$/,'')}s=s.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');return s===''||s==='-'||isNaN(+s)?NaN:Math.round(+s*k)};
+const PAD=['7','8','9','⌫','4','5','6','−','1','2','3','000','0','C'];
+const padHTML=ok=>`<div class="pad">${PAD.map(k=>`<button type="button" data-p="${k}">${k}</button>`).join('')}${ok?'<button type="button" class="ok" data-p="ok" style="grid-column:span 2">Cek ✓</button>':''}</div>`;
+let tgt=null;
+function bindPad(root,onOk){root.querySelectorAll('input').forEach(i=>{i.addEventListener('focus',()=>{tgt=i;root.querySelectorAll('input').forEach(j=>j.classList.toggle('sel',j===i))});i.addEventListener('input',()=>live(i))});
+ const first=root.querySelector('input');if(first){tgt=first;first.classList.add('sel')}
+ root.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const k=b.dataset.p;if(k==='ok')return onOk();if(!tgt)return;let v=tgt.value;
+  if(k==='⌫')v=v.slice(0,-1);else if(k==='C')v='';else if(k==='−')v=v.startsWith('-')?v.slice(1):'-'+v;else v+=k;tgt.value=v;live(tgt)})}
+function live(i){const l=document.getElementById('live');if(!l||i.id!=='ans')return;const v=num(i.value);l.textContent=isNaN(v)?'':(M.tasks[M.i].pre==='Rp'?'= Rp'+v.toLocaleString('id-ID'):'= '+v)}
+const term=(k,v,first)=>{if(k===0)return'';const s=k<0?(first?'-':' - '):(first?'':' + ');const a=Math.abs(k);return s+(a===1?'':a)+v};
+const fq=(a,b,c)=>{let t=term(a,'x',true);t+=term(b,'y',t==='');return t+' = '+c};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const IKET=['#7b1e1e','#1b3a6b','#2e7d32','#5d4037','#6a1b9a'];
+const BAJU=['#222222','#3e2723','#0d47a1','#1b5e20','#880e4f'];
+let S={name:'Jawara',iket:IKET[0],baju:BAJU[0],xp:0,done:{},err:{pahami:0,rencana:0,laksana:0,periksa:0},started:false};
+try{const s=JSON.parse(localStorage.getItem('lembur_spldv')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('lembur_spldv',JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+const rank=x=>x>=350?'Jawara Lembur':x>=200?'Gold':x>=100?'Silver':'Bronze';
+function hud(){$('hName').textContent=S.name;$('hXp').textContent=S.xp;$('hRank').textContent=rank(S.xp);$('hDone').textContent=Object.keys(S.done).length+'/4'}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+
+// ---------- start screen ----------
+function swatch(el,list,key){el.innerHTML=list.map(c=>`<button aria-label="warna ${c}" style="background:${c}" class="${S[key]===c?'sel':''}" data-c="${c}"></button>`).join('');
+  el.onclick=e=>{const c=e.target.dataset.c;if(!c)return;S[key]=c;swatch(el,list,key)}}
+swatch($('swIket'),IKET,'iket');swatch($('swBaju'),BAJU,'baju');
+$('inName').value=S.started?S.name:'';
+$('bStart').onclick=()=>{S.name=($('inName').value.trim()||'Jawara').slice(0,16);S.started=true;save();hud();$('start').classList.remove('on')};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('on'));
+$('bKitab').onclick=()=>$('kitab').classList.add('on');
+
+// ---------- world ----------
+const cv=$('cv'),ctx=cv.getContext('2d');
+const W=1600,H=1200;
+const P={x:800,y:760,dir:1,step:0};
+const NPC=[
+ {id:'jembatan',name:'Kang Asep',role:'Penjaga Jembatan Awi',x:560,y:300,col:'#1565c0'},
+ {id:'pasar',name:'Ceu Imas',role:'Pedagang Pasar Lembur',x:1180,y:640,col:'#ad1457'},
+ {id:'loket',name:'Kang Dadang',role:'Loket Saung Angklung',x:380,y:720,col:'#ef6c00'},
+ {id:'leuit',name:'Aki Juru Kunci',role:'Penjaga Leuit',x:1220,y:300,col:'#4e342e'},
+];
+const HOUSES=[[620,900],[980,940],[260,980],[1380,960]];
+const LEUIT=[[1320,240],[1380,270],[1330,330]];
+const TREES=[];for(let i=0;i<70;i++){const x=rnd(30,W-30),y=rnd(30,H-30);if(Math.hypot(x-800,y-700)>180&&!(y>140&&y<240))TREES.push([x,y,rnd(16,26)])}
+const OB=[...HOUSES.map(h=>[h[0],h[1],55]),...LEUIT.map(h=>[h[0],h[1],26]),[380,640,60],[1180,560,70],...TREES.map(t=>[t[0],t[1],t[2]*.6])];
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if((e.key==='e'||e.key==='E')&&near&&!busy())openMission(near.id)});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let jv={x:0,y:0};
+{const j=$('joy'),k=$('knob');let id=null;
+ const mv=e=>{const r=j.getBoundingClientRect();let dx=e.clientX-r.left-60,dy=e.clientY-r.top-60;const d=Math.hypot(dx,dy),m=45;if(d>m){dx*=m/d;dy*=m/d}k.style.left=35+dx+'px';k.style.top=35+dy+'px';jv={x:dx/m,y:dy/m}};
+ j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});
+ j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
+ const up=()=>{id=null;jv={x:0,y:0};k.style.left='35px';k.style.top='35px'};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
+const busy=()=>document.querySelector('.ov.on');
+let near=null;
+$('talk').onclick=()=>near&&openMission(near.id);
+
+function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
+addEventListener('resize',resize);resize();
+
+function update(dt){
+ if(busy())return;
+ let vx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0)+jv.x;
+ let vy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)+jv.y;
+ const m=Math.hypot(vx,vy);
+ if(m>.1){vx/=Math.max(1,m);vy/=Math.max(1,m);const sp=220*dt;let nx=P.x+vx*sp,ny=P.y+vy*sp;
+  for(const o of OB){const d=Math.hypot(nx-o[0],ny-o[1]),r=o[2]+14;if(d<r){nx=o[0]+(nx-o[0])/d*r;ny=o[1]+(ny-o[1])/d*r}}
+  // sungai: hanya bisa lewat jembatan
+  if(ny>150&&ny<230&&Math.abs(nx-560)>40){ny=P.y}
+  P.x=Math.max(20,Math.min(W-20,nx));P.y=Math.max(20,Math.min(H-20,ny));P.step+=dt*10;if(Math.abs(vx)>.2)P.dir=vx>0?1:-1}
+ near=null;for(const n of NPC){if(Math.hypot(P.x-n.x,P.y-n.y)<70)near=n}
+ const t=$('talk');if(near){t.style.display='block';t.textContent='💬 Bicara dengan '+near.name}else t.style.display='none';
+}
+function person(x,y,body,iket,walk,label,bang,done){
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(0,22,16,6,0,0,7);ctx.fill();
+ const sw=Math.sin(walk)*5;
+ ctx.fillStyle='#3e2723';ctx.fillRect(-9,8,7,14+sw*.3);ctx.fillRect(2,8,7,14-sw*.3);
+ ctx.fillStyle=body;ctx.fillRect(-12,-12,24,22);
+ ctx.fillStyle='#f1c27d';ctx.fillRect(-17,-10+sw*.4,5,16);ctx.fillRect(12,-10-sw*.4,5,16);
+ ctx.fillStyle='#f1c27d';ctx.fillRect(-11,-34,22,22);
+ ctx.fillStyle=iket;ctx.fillRect(-12,-38,24,9);ctx.beginPath();ctx.moveTo(10,-36);ctx.lineTo(18,-42);ctx.lineTo(16,-32);ctx.fill();
+ ctx.fillStyle='#2b1d12';ctx.fillRect(-6,-25,4,4);ctx.fillRect(3,-25,4,4);
+ if(label){ctx.font='700 14px "Baloo 2"';ctx.textAlign='center';const w=ctx.measureText(label).width+12;ctx.fillStyle='rgba(43,29,18,.8)';ctx.fillRect(-w/2,-62,w,20);ctx.fillStyle='#fff';ctx.fillText(label,0,-47)}
+ if(bang){ctx.font='800 30px "Baloo 2"';ctx.textAlign='center';ctx.fillStyle=done?'#2e7d32':'#f4b400';ctx.fillText(done?'✓':'!',0,-68+Math.sin(performance.now()/250)*3)}
+ ctx.restore();
+}
+function house(x,y){ctx.fillStyle='#6d4c41';for(const dx of[-40,-15,15,40])ctx.fillRect(x+dx-3,y,6,22);
+ ctx.fillStyle='#d9b77c';ctx.fillRect(x-48,y-36,96,38);ctx.fillStyle='#b08a52';for(let i=-44;i<48;i+=8)ctx.fillRect(x+i,y-36,2,38);
+ ctx.fillStyle='#5d4037';ctx.fillRect(x-10,y-26,20,28);
+ ctx.fillStyle='#3e2a1e';ctx.beginPath();ctx.moveTo(x-62,y-30);ctx.lineTo(x,y-78);ctx.lineTo(x+62,y-30);ctx.fill();
+ ctx.fillStyle='#4e342e';ctx.fillRect(x-14,y+22,28,6)}
+function leuit(x,y){ctx.fillStyle='#6d4c41';ctx.fillRect(x-14,y,5,16);ctx.fillRect(x+9,y,5,16);ctx.fillStyle='#c8a16a';ctx.fillRect(x-18,y-26,36,28);
+ ctx.fillStyle='#3e2a1e';ctx.beginPath();ctx.moveTo(x-26,y-22);ctx.lineTo(x,y-64);ctx.lineTo(x+26,y-22);ctx.fill()}
+function draw(){
+ const s=devicePixelRatio,vw=cv.width/s,vh=cv.height/s;
+ const cx=Math.max(0,Math.min(W-vw,P.x-vw/2)),cy=Math.max(0,Math.min(H-vh,P.y-vh/2));
+ ctx.setTransform(s,0,0,s,-cx*s,-cy*s);
+ ctx.fillStyle='#7cb85a';ctx.fillRect(0,0,W,H);
+ // gunung & langit di utara
+ ctx.fillStyle='#6a9f50';for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(i*220-40,140);ctx.lineTo(i*220+90,30);ctx.lineTo(i*220+220,140);ctx.fill()}
+ // sawah bertingkat
+ for(let r=0;r<5;r++){ctx.fillStyle=r%2?'#9ccc65':'#8bc34a';ctx.fillRect(1260,380+r*46,320,42);ctx.fillStyle='rgba(100,181,246,.35)';ctx.fillRect(1264,384+r*46,312,8)}
+ // jalan setapak
+ ctx.strokeStyle='#d2b48c';ctx.lineWidth=34;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(560,250);ctx.lineTo(800,700);ctx.lineTo(1180,640);ctx.moveTo(800,700);ctx.lineTo(380,720);ctx.moveTo(800,700);ctx.lineTo(1220,320);ctx.moveTo(800,700);ctx.lineTo(800,1150);ctx.stroke();
+ // sungai & jembatan awi
+ ctx.fillStyle='#4fa3d1';ctx.fillRect(0,150,W,80);ctx.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<W;i+=60)ctx.fillRect(i+(performance.now()/40)%60,180,24,3);
+ ctx.fillStyle='#c9a24a';ctx.fillRect(520,140,80,100);ctx.fillStyle='#8d6e3a';for(let i=0;i<10;i++)ctx.fillRect(520,144+i*10,80,3);
+ // pasar
+ ctx.fillStyle='#795548';ctx.fillRect(1100,520,160,60);for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#e53935':'#fdd835';ctx.fillRect(1100+i*40,500,40,22)}
+ ctx.fillStyle='#ffb74d';for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(1115+i*18,545,7,0,7);ctx.fill()}
+ // saung angklung
+ ctx.fillStyle='#6d4c41';for(const dx of[-50,50])ctx.fillRect(380+dx-3,620,6,50);ctx.fillStyle='#3e2a1e';ctx.beginPath();ctx.moveTo(310,630);ctx.lineTo(380,575);ctx.lineTo(450,630);ctx.fill();
+ ctx.fillStyle='#e0c07a';for(let i=0;i<5;i++)ctx.fillRect(350+i*14,640-i*3,6,22+i*3);
+ const items=[...HOUSES.map(h=>({y:h[1],f:()=>house(h[0],h[1])})),...LEUIT.map(h=>({y:h[1],f:()=>leuit(h[0],h[1])})),
+  ...TREES.map(t=>({y:t[1],f:()=>{ctx.fillStyle='#5d4037';ctx.fillRect(t[0]-4,t[1]-6,8,18);ctx.fillStyle='#2e7d32';ctx.beginPath();ctx.arc(t[0],t[1]-14,t[2],0,7);ctx.fill();ctx.fillStyle='#43a047';ctx.beginPath();ctx.arc(t[0]-t[2]*.3,t[1]-20,t[2]*.55,0,7);ctx.fill()}})),
+  ...NPC.map(n=>({y:n.y,f:()=>person(n.x,n.y,n.col,'#3e2723',0,n.name,true,S.done[n.id])})),
+  {y:P.y,f:()=>person(P.x,P.y,S.baju,S.iket,P.step,S.name)}];
+ items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
+}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// ---------- missions ----------
+const GATES=[['pahami','1 Pahami'],['rencana','2 Rencanakan'],['laksana','3 Laksanakan'],['periksa','4 Periksa Kembali']];
+const mc=(stage,q,opts,why)=>({t:'mc',stage,q,opts,why}); // opts[0] benar
+const nq=(stage,q,ans,why,pre='',suf='')=>({t:'num',stage,q,ans,why,pre,suf});
+const ord=(stage,q,items)=>({t:'ord',stage,q,items});
+
+function genPasar(){
+ const p=pick([4000,5000,6000,7000,8000]),d=pick([2000,3000,4000]);let a=rnd(2,4),b=rnd(1,3);while(b===a)b=rnd(1,3);
+ const y=p+d,c=a*p+b*y;
+ return{title:'Rahasia Harga di Pasar Lembur',npc:'Ceu Imas',story:`Ceu Imas berjualan peuyeum dan dodol. Harga 1 bungkus dodol ${rp(d)} lebih mahal daripada 1 bungkus peuyeum. Bu Neng membeli ${a} bungkus peuyeum dan ${b} bungkus dodol dengan membayar ${rp(c)}. Berapa harga 1 bungkus peuyeum dan 1 bungkus dodol?`,
+ tasks:[
+  mc('pahami','Apa yang <b>ditanyakan</b> pada masalah ini?',['Harga 1 bungkus peuyeum dan harga 1 bungkus dodol','Total uang yang dibayar Bu Neng','Banyak bungkus dodol yang dibeli','Selisih harga dodol dan peuyeum'],'Baca lagi kalimat tanya di akhir cerita.'),
+  mc('pahami','Pemisalan variabel yang tepat adalah…',['x = harga 1 bungkus peuyeum, y = harga 1 bungkus dodol','x = banyak peuyeum, y = banyak dodol','x = total belanja, y = selisih harga'],'Variabel dimisalkan untuk hal yang belum diketahui, yaitu yang ditanyakan.'),
+  mc('pahami','Model matematika (SPLDV) yang tepat adalah…',[`y = x + ${d} dan ${fq(a,b,c)}`,`x = y + ${d} dan ${fq(a,b,c)}`,`y = x + ${d} dan ${fq(b,a,c)}`],'Dodol lebih mahal, jadi y = x + selisihnya. Perhatikan juga banyak peuyeum (koefisien x) dan banyak dodol (koefisien y).'),
+  mc('rencana','Metode yang paling praktis untuk SPLDV ini adalah…',['Substitusi, karena persamaan pertama sudah berbentuk y = …','Grafik, karena angkanya besar','Tidak bisa diselesaikan'],'Substitusi paling mudah jika salah satu variabel sudah dinyatakan dalam variabel lain (koefisien 1).'),
+  ord('rencana','Urutkan langkah metode substitusi (ketuk sesuai urutan):',['Nyatakan salah satu variabel dalam variabel lain','Substitusikan ke persamaan lain sehingga menjadi persamaan satu variabel','Substitusikan nilai yang diperoleh untuk mencari variabel lainnya']),
+  mc('laksana',`Substitusikan y = x + ${d} ke persamaan ${fq(a,b,c)}. Hasilnya…`,[`${a}x + ${b}(x + ${d}) = ${c}`,`${a}(x + ${d}) + ${b}y = ${c}`,`${a}x + ${b}x + ${d} = ${c}`],'Ganti seluruh y dengan (x + selisih), jangan lupa tanda kurung.'),
+  nq('laksana',`Selesaikan ${a}x + ${b}(x + ${d}) = ${c}. Nilai x = …`,p,`Jabarkan: ${a+b}x + ${b*d} = ${c}, lalu pindahkan ${b*d} ke ruas kanan.`,'Rp'),
+  nq('laksana','Nilai y = x + '+d+' = …',y,'Substitusikan nilai x yang sudah kamu dapat.','Rp'),
+  nq('periksa',`Periksa persamaan kedua: ${a}(${p.toLocaleString('id-ID')}) + ${b}(${y.toLocaleString('id-ID')}) = …`,c,'Hitung kembali dengan teliti, hasilnya harus sama dengan total belanja.','Rp'),
+  nq('periksa',`Periksa persamaan pertama: y − x = ${y.toLocaleString('id-ID')} − ${p.toLocaleString('id-ID')} = …`,d,'Selisihnya harus sama dengan yang ada di cerita.','Rp'),
+  mc('periksa','Kesimpulan yang menjawab pertanyaan adalah…',[`Jadi, harga 1 bungkus peuyeum ${rp(p)} dan harga 1 bungkus dodol ${rp(y)}.`,`Jadi, x = ${p.toLocaleString('id-ID')}.`,`Jadi, harga 1 bungkus peuyeum ${rp(y)} dan 1 bungkus dodol ${rp(p)}.`,`Jadi, Bu Neng membayar ${rp(c)}.`],'Kesimpulan harus menjawab semua yang ditanyakan, dengan satuan, dan tidak tertukar.'),
+ ]}}
+
+function genLoket(){
+ let a1,b1,a2,b2;do{a1=rnd(1,5);b1=rnd(1,5);a2=rnd(1,5);b2=rnd(1,5)}while(a1===a2||a1*b2-a2*b1===0||a2*b1-a1*b2===0||a1===b1&&a2===b2);
+ const x=pick([30000,35000,40000,45000,50000]),y=pick([15000,20000,25000]);
+ const c1=a1*x+b1*y,c2=a2*x+b2*y,k=a2*b1-a1*b2,r=a2*c1-a1*c2;
+ const o=[`Persamaan I × ${a2} dan persamaan II × ${a1}`,`Persamaan I × ${b2} dan persamaan II × ${b1}`,`Persamaan I × ${a1} dan persamaan II × ${a2}`];
+ if(new Set(o).size<3)return genLoket();
+ return{title:'Teka-teki Loket Saung Angklung',npc:'Kang Dadang',story:`Rombongan A terdiri atas ${a1} orang dewasa dan ${b1} anak, membayar tiket ${rp(c1)}. Rombongan B terdiri atas ${a2} orang dewasa dan ${b2} anak, membayar ${rp(c2)}. Berapa harga 1 tiket dewasa dan 1 tiket anak?`,
+ tasks:[
+  mc('pahami','Apa yang <b>diketahui</b> dari cerita?',[`Banyak dewasa dan anak di tiap rombongan serta total bayarnya`,'Harga 1 tiket dewasa dan 1 tiket anak','Hanya total bayar rombongan A'],'Yang diketahui adalah informasi yang sudah ada angkanya di cerita.'),
+  mc('pahami','Pemisalan yang tepat adalah…',['x = harga 1 tiket dewasa, y = harga 1 tiket anak','x = banyak orang dewasa, y = banyak anak','x = rombongan A, y = rombongan B'],'Yang dimisalkan adalah yang belum diketahui (ditanyakan).'),
+  mc('pahami','Model matematika yang tepat adalah…',[`${fq(a1,b1,c1)} dan ${fq(a2,b2,c2)}`,`${fq(b1,a1,c1)} dan ${fq(b2,a2,c2)}`,`${fq(a1,b1,c2)} dan ${fq(a2,b2,c1)}`],'Koefisien x = banyak orang dewasa, koefisien y = banyak anak, dan total bayar harus sesuai rombongannya.'),
+  mc('rencana','Metode yang akan kita latih di loket ini adalah…',['Eliminasi, menyamakan koefisien lalu mengurangkan persamaan','Substitusi, karena ada variabel berkoefisien 1','Menebak angka'],'Di misi ini Kang Dadang meminta metode eliminasi.'),
+  ord('rencana','Urutkan langkah metode eliminasi (ketuk sesuai urutan):',['Samakan koefisien x dengan mengalikan kedua persamaan','Kurangkan kedua persamaan sehingga x hilang, lalu cari y','Samakan koefisien y lalu kurangkan/jumlahkan untuk mencari x']),
+  mc('laksana','Agar koefisien x sama, kita kalikan…',o,'Kalikan setiap persamaan dengan koefisien x dari persamaan lainnya.'),
+  nq('laksana',`(I × ${a2}) − (II × ${a1}) menghasilkan ${k}y = ${r.toLocaleString('id-ID')}. Nilai y = …`,y,`Bagi kedua ruas dengan ${k}.`,'Rp'),
+  nq('laksana','Dengan cara yang sama (eliminasi y atau substitusi y ke salah satu persamaan), nilai x = …',x,`Contoh: substitusikan y ke ${fq(a1,b1,c1)}.`,'Rp'),
+  nq('periksa',`Periksa persamaan I: ${a1}(${x.toLocaleString('id-ID')}) + ${b1}(${y.toLocaleString('id-ID')}) = …`,c1,'Hasilnya harus sama dengan bayar rombongan A.','Rp'),
+  nq('periksa',`Periksa persamaan II: ${a2}(${x.toLocaleString('id-ID')}) + ${b2}(${y.toLocaleString('id-ID')}) = …`,c2,'Hasilnya harus sama dengan bayar rombongan B.','Rp'),
+  mc('periksa','Kesimpulan yang tepat adalah…',[`Jadi, harga 1 tiket dewasa ${rp(x)} dan 1 tiket anak ${rp(y)}.`,`Jadi, harga 1 tiket dewasa ${rp(y)} dan 1 tiket anak ${rp(x)}.`,`Jadi, y = ${y.toLocaleString('id-ID')}.`],'Jawab lengkap: harga tiket dewasa dan anak, jangan tertukar.'),
+ ]}}
+
+function genLeuit(){
+ let p,q;do{p=rnd(1,6);q=rnd(1,6)}while(p===q||p+q>10);
+ const s=p+q,d=p-q;const d2=d>0?`ke timur ${d} langkah lebih banyak daripada ke utara`:`ke utara ${-d} langkah lebih banyak daripada ke timur`;
+ return{title:'Peta Pusaka di Sawah Leuit',npc:'Aki Juru Kunci',graph:{s,d,p,q},story:`Aki menyembunyikan pusaka di sawah. Dari batu tanda (titik (0, 0)), x = banyak langkah ke timur dan y = banyak langkah ke utara. Petunjuk 1: jumlah langkah ke timur dan ke utara adalah ${s}. Petunjuk 2: langkah ${d2}. Di titik mana pusaka disembunyikan?`,
+ tasks:[
+  mc('pahami','Apa yang ditanyakan?',['Titik (x, y) tempat pusaka disembunyikan','Jumlah semua langkah','Jarak batu tanda ke leuit'],'Pusaka ada di satu titik (x, y).'),
+  mc('pahami','Model matematika yang tepat adalah…',[`x + y = ${s} dan x − y = ${d}`,`x + y = ${d} dan x − y = ${s}`,`x + y = ${s} dan y − x = ${d}`],'Petunjuk 1 → jumlah; petunjuk 2 → selisih x − y (bisa negatif jika ke utara lebih banyak).'),
+  mc('rencana','Aki ingin peta. Metode yang dipakai adalah…',['Metode grafik','Metode substitusi','Metode eliminasi'],'Peta = gambar grafik pada bidang Kartesius.'),
+  ord('rencana','Urutkan langkah metode grafik:',['Gambar grafik kedua persamaan pada satu bidang Kartesius','Tentukan perkiraan titik potong kedua grafik','Periksa kembali dengan memasukkan nilai x dan y ke setiap persamaan']),
+  {t:'graph',stage:'laksana'},
+  nq('laksana','Dari grafik, titik potongnya: x = …',p,'Lihat titik pertemuan kedua garis.'),
+  nq('laksana','dan y = …',q,'Lihat titik pertemuan kedua garis.'),
+  nq('periksa',`Periksa persamaan 1: ${p} + ${q} = …`,s,'Harus sama dengan petunjuk 1.'),
+  nq('periksa',`Periksa persamaan 2: ${p} − ${q} = …`,d,'Harus sama dengan petunjuk 2 (perhatikan tanda negatif).'),
+  mc('periksa','Kesimpulan yang tepat adalah…',[`Jadi, pusaka ada di titik (${p}, ${q}): ${p} langkah ke timur dan ${q} langkah ke utara.`,`Jadi, pusaka ada di titik (${q}, ${p}).`,`Jadi, pusaka ada di titik (${s}, ${d}).`],'Pasangan berurutan ditulis (x, y): x dulu, lalu y.'),
+ ]}}
+
+function sys(type){
+ let a1,b1,c1,a2,b2,c2;
+ if(type==='satu'){do{a1=rnd(1,4);b1=pick([1,2,3,-1,-2]);a2=rnd(1,4);b2=pick([1,2,3,-1,-2])}while(a1*b2===a2*b1);c1=rnd(2,12);c2=rnd(2,12)}
+ else{a1=rnd(1,3);b1=pick([1,2,3,-1,-2]);c1=rnd(2,9);const k=pick([2,3]);a2=k*a1;b2=k*b1;c2=type==='tak'?k*c1:k*c1+pick([1,2,-1,3])}
+ return`${fq(a1,b1,c1)} dan ${fq(a2,b2,c2)}`}
+function genJembatan(){
+ const types=shuffle(['satu','tidak','tak']);const lab={satu:'Tepat satu penyelesaian (garis berpotongan)',tidak:'Tidak memiliki penyelesaian (garis sejajar)',tak:'Tak hingga penyelesaian (garis berimpit)'};
+ const why={satu:'Gradien kedua garis berbeda, jadi garisnya berpotongan di tepat satu titik.',tidak:'Koefisien x dan y sebanding (gradien sama) tetapi konstantanya tidak ikut sebanding, jadi garisnya sejajar.',tak:'Persamaan kedua adalah kelipatan persamaan pertama, jadi garisnya berimpit.'};
+ return{title:'Jembatan Awi: Pilih Papan yang Kuat',npc:'Kang Asep',story:'Jembatan awi punya 3 baris papan. Di tiap baris, hanya papan dengan jawaban benar yang kuat diinjak! Tentukan banyak penyelesaian setiap SPLDV. Gunakan gradien atau cek kelipatan.',
+ tasks:types.map((t,i)=>{const o=[lab[t],...Object.keys(lab).filter(k=>k!==t).map(k=>lab[k])];return mc('pahami',`Baris papan ${i+1}: ${sys(t)}. Banyak penyelesaiannya…`,o,why[t])})}}
+
+const GEN={pasar:genPasar,loket:genLoket,leuit:genLeuit,jembatan:genJembatan};
+let M=null;
+function openMission(id){const n=NPC.find(n=>n.id===id);M=Object.assign(GEN[id](),{id,i:0,err:0});
+ $('misCard').innerHTML=`<h2>${esc(M.title)}</h2><p><b>${esc(n.name)}</b> (${esc(n.role)}): "Sampurasun, ${esc(S.name)}! Bantu aku, ya."</p><div class="story">${M.story}</div><p class="small">Salin soal ini ke buku tulis, kerjakan sendiri, lalu lewati gerbangnya satu per satu.</p><div class="row"><button id="mGo">Masuk Gerbang ▶</button><button class="ghost" data-x>Nanti saja</button></div>`;
+ $('mis').classList.add('on');$('mGo').onclick=renderTask;$('misCard').querySelector('[data-x]').onclick=()=>$('mis').classList.remove('on')}
+function gatesHTML(stage){const idx=GATES.findIndex(g=>g[0]===stage);return`<div class="gates">${GATES.map((g,i)=>`<div class="gate ${i<idx?'ok':i===idx?'now':''}">${g[1]}</div>`).join('')}</div>`}
+function wrong(task,msg){S.err[task.stage]++;M.err++;save();const f=$('fb');f.className='fb bad';f.innerHTML='❌ Belum tepat. '+msg}
+function right(){if(M.lock)return;M.lock=true;$('misCard').querySelectorAll('.opts button,.pad button,#ok').forEach(b=>b.disabled=true);const f=$('fb');f.className='fb good';f.textContent='✅ Benar!';setTimeout(()=>{M.i++;M.i<M.tasks.length?renderTask():finish()},650)}
+function renderTask(){
+ M.lock=false;const t=M.tasks[M.i],c=$('misCard');
+ let h=`<h2>${esc(M.title)}</h2>${M.id==='jembatan'?'':gatesHTML(t.stage)}<div class="story small">${M.story}</div><p class="small">Soal ${M.i+1} dari ${M.tasks.length}</p>`;
+ if(t.t==='mc'){const opts=shuffle(t.opts.map((o,k)=>({o,k})));h+=`<p><b>${t.q}</b></p><div class="opts">${opts.map(x=>`<button data-k="${x.k}">${x.o}</button>`).join('')}</div>`}
+ if(t.t==='num')h+=`<p><b>${t.q}</b></p><div class="row">${t.pre?`<span>${t.pre}</span>`:''}<input id="ans" inputmode="none" autocomplete="off" placeholder="ketik / pakai tombol"><span class="live" id="live"></span></div>${t.pre==='Rp'?'<p class="small">Tulis harga lengkap, misalnya 6000 atau 6.000 (boleh juga 6rb).</p>':''}${padHTML(true)}`;
+ if(t.t==='ord'){M.ordSel=[];h+=`<p><b>${t.q}</b></p><div class="opts" id="ordBox">${shuffle(t.items.map((o,k)=>({o,k}))).map(x=>`<button data-k="${x.k}">${x.o}</button>`).join('')}</div><p id="ordOut" class="small"></p>`}
+ if(t.t==='graph'){const g=M.graph;h+=`<p><b>Lengkapi tabel titik potong sumbu, lalu gambarkan grafiknya.</b></p>
+  <table><tr><th>Persamaan</th><th>x = 0 → y</th><th>y = 0 → x</th></tr>
+  <tr><td>x + y = ${g.s}</td><td><input id="g1" inputmode="none" style="width:80px"></td><td><input id="g2" inputmode="none" style="width:80px"></td></tr>
+  <tr><td>x − y = ${g.d}</td><td><input id="g3" inputmode="none" style="width:80px"></td><td><input id="g4" inputmode="none" style="width:80px"></td></tr></table>
+  <p class="small">Ketuk kotak dulu, lalu isi dengan tombol angka (ada tombol − untuk bilangan negatif).</p>${padHTML(false)}<div class="row"><button id="ok">Gambar Grafik</button></div><canvas id="gcv" width="420" height="420"></canvas>`}
+ h+=`<div class="fb" id="fb"></div>`;c.innerHTML=h;
+ if(t.t==='mc')c.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>b.dataset.k==='0'?right():wrong(t,t.why));
+ if(t.t==='num'){const go=()=>{const v=num($('ans').value);if(isNaN(v)){$('fb').className='fb bad';$('fb').textContent='Isi dengan angka, ya.';return}if(v===t.ans)right();else{wrong(t,t.why);$('ans').select()}};bindPad(c,go);$('ans').onkeydown=e=>e.key==='Enter'&&go();if(matchMedia('(pointer:fine)').matches){$('ans').inputMode='decimal';$('ans').focus()}}
+ if(t.t==='ord')$('ordBox').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k===M.ordSel.length){M.ordSel.push(k);b.disabled=true;b.style.background='#dff3e0';b.textContent=(k+1)+'. '+b.textContent;if(M.ordSel.length===t.items.length)right()}else wrong(t,'Urutan langkahnya belum tepat. Ingat langkah di Kitab Konsep.')});
+ if(t.t==='graph'){plot(null);bindPad(c,()=>{});if(matchMedia('(pointer:fine)').matches)c.querySelectorAll('input').forEach(i=>i.inputMode='numeric');$('ok').onclick=()=>{const g=M.graph,v=['g1','g2','g3','g4'].map(i=>num($(i).value));
+  if(v[0]===g.s&&v[1]===g.s&&v[2]===-g.d&&v[3]===g.d){plot(g);$('fb').className='fb good';$('fb').textContent='✅ Grafik tergambar! Perhatikan titik potongnya.';const b=document.createElement('button');b.textContent='Lanjut ▶';b.onclick=()=>{M.i++;renderTask()};$('fb').after(b)}
+  else wrong(t,'Substitusikan x = 0 untuk mencari y, dan y = 0 untuk mencari x pada tiap persamaan.')}}
+}
+function plot(g){const c=$('gcv'),x=c.getContext('2d'),N=10,mn=-4,u=420/(N-mn+1),X=v=>(v-mn+.5)*u,Y=v=>420-(v-mn+.5)*u;
+ x.clearRect(0,0,420,420);x.strokeStyle='#eee';x.lineWidth=1;for(let i=mn;i<=N;i++){x.beginPath();x.moveTo(X(i),0);x.lineTo(X(i),420);x.stroke();x.beginPath();x.moveTo(0,Y(i));x.lineTo(420,Y(i));x.stroke()}
+ x.strokeStyle='#555';x.lineWidth=2;x.beginPath();x.moveTo(X(0),0);x.lineTo(X(0),420);x.moveTo(0,Y(0));x.lineTo(420,Y(0));x.stroke();
+ x.fillStyle='#555';x.font='12px sans-serif';for(let i=mn;i<=N;i+=2){if(i){x.fillText(i,X(i)-4,Y(0)+14);x.fillText(i,X(0)+4,Y(i)+4)}}
+ if(!g)return;const line=(f,col,lab)=>{x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.moveTo(X(mn-1),Y(f(mn-1)));x.lineTo(X(N+1),Y(f(N+1)));x.stroke();x.fillStyle=col;x.font='700 14px sans-serif';x.fillText(lab,X(N-3),Y(f(N-3))-8)};
+ line(v=>g.s-v,'#c0392b','x + y = '+g.s);line(v=>v-g.d,'#1f6f8b','x − y = '+g.d)}
+function finish(){const gain=Math.max(40,(M.id==='jembatan'?80:100)-5*M.err);const first=!S.done[M.id];S.done[M.id]=true;S.xp+=first?gain:Math.round(gain/4);save();hud();
+ $('misCard').innerHTML=`<h2>🎉 Misi Selesai!</h2><p>Kamu mendapat <b>${first?gain:Math.round(gain/4)} XP</b>${first?'':' (misi ulangan)'}. Kesalahan di misi ini: <b>${M.err}</b>.</p><p>Pangkatmu sekarang: <b>${rank(S.xp)}</b></p><div class="row"><button id="mOk">Kembali ke kampung</button><button class="alt" id="mAgain">Main lagi (soal baru)</button></div>`;
+ $('mOk').onclick=()=>$('mis').classList.remove('on');$('mAgain').onclick=()=>openMission(M.id);
+ if(Object.keys(S.done).length===4&&first)toast('🏆 Semua misi selesai! Kamu Jawara Lembur!')}
+$('bRekap').onclick=()=>{const e=S.err,tot=e.pahami+e.rencana+e.laksana+e.periksa||1;
+ const csv=`nama,xp,pangkat,misi_selesai,salah_pahami,salah_rencana,salah_laksana,salah_periksa\n${S.name},${S.xp},${rank(S.xp)},${Object.keys(S.done).length},${e.pahami},${e.rencana},${e.laksana},${e.periksa}`;
+ $('rekapCard').innerHTML=`<h2>📊 Rekap Belajar ${esc(S.name)}</h2><p>Banyak kesalahan per tahap Polya (untuk guru):</p>${GATES.map(g=>`<div style="margin:6px 0"><b>${g[1]}</b>: ${e[g[0]]}<div style="background:#eadcc2;border-radius:8px;height:14px"><div style="width:${e[g[0]]/tot*100}%;background:var(--merah);height:14px;border-radius:8px"></div></div></div>`).join('')}
+ <p class="small">Data untuk analisis di Google Colab (salin lalu tempel ke spreadsheet kelas):</p><textarea id="csv" style="width:100%;height:70px;font:13px monospace">${esc(csv)}</textarea>
+ <div class="row"><button id="cp">Salin data</button><button class="ghost" data-close="rekap">Tutup</button><button class="alt" id="rs">Mulai ulang</button></div>`;
+ $('rekap').classList.add('on');$('rekapCard').querySelector('[data-close]').onclick=()=>$('rekap').classList.remove('on');
+ $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(csv);toast('Data tersalin')}catch(err){$('csv').select();toast('Tekan Ctrl+C untuk menyalin')}};
+ $('rs').onclick=()=>{S.xp=0;S.done={};S.err={pahami:0,rencana:0,laksana:0,periksa:0};save();hud();$('rekap').classList.remove('on')}};
+hud();
+}
+</script>
+</body>
+</html>
