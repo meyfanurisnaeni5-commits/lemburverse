@@ -45,6 +45,7 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #d6c3a0;padding
 #gcv{width:100%;max-width:420px;aspect-ratio:1;background:#fff;border-radius:10px;border:2px solid #d6c3a0;display:block}
 .toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:var(--emas);padding:8px 18px;border-radius:14px;font-weight:800;display:none;z-index:9}
 .small{font-size:13px;opacity:.8}
+h3{margin:0 0 6px;color:var(--hijau)}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:340px;margin-top:10px}
 .pad button{background:#fff;color:var(--ink);border:2px solid #d6c3a0;font-size:20px;padding:6px}
 .pad .ok{background:var(--hijau);color:#fff;border-color:var(--hijau)}
@@ -248,7 +249,7 @@ function genPasar(){
   nq('laksana','Nilai y = x + '+d+' = …',y,'Substitusikan nilai x yang sudah kamu dapat.','Rp'),
   nq('periksa',`Periksa persamaan kedua: ${a}(${p.toLocaleString('id-ID')}) + ${b}(${y.toLocaleString('id-ID')}) = …`,c,'Hitung kembali dengan teliti, hasilnya harus sama dengan total belanja.','Rp'),
   nq('periksa',`Periksa persamaan pertama: y − x = ${y.toLocaleString('id-ID')} − ${p.toLocaleString('id-ID')} = …`,d,'Selisihnya harus sama dengan yang ada di cerita.','Rp'),
-  mc('periksa','Kesimpulan yang menjawab pertanyaan adalah…',[`Jadi, harga 1 bungkus peuyeum ${rp(p)} dan harga 1 bungkus dodol ${rp(y)}.`,`Jadi, x = ${p.toLocaleString('id-ID')}.`,`Jadi, harga 1 bungkus peuyeum ${rp(y)} dan 1 bungkus dodol ${rp(p)}.`,`Jadi, Bu Neng membayar ${rp(c)}.`],'Kesimpulan harus menjawab semua yang ditanyakan, dengan satuan, dan tidak tertukar.'),
+  mc('periksa',`Periksa dulu: ${a}(${p.toLocaleString('id-ID')}) + ${b}(${y.toLocaleString('id-ID')}) = ${c.toLocaleString('id-ID')} ✓ (sesuai total belanja). Kesimpulan yang menjawab pertanyaan adalah…`,[`Jadi, harga 1 bungkus peuyeum ${rp(p)} dan harga 1 bungkus dodol ${rp(y)}.`,`Jadi, x = ${p.toLocaleString('id-ID')}.`,`Jadi, harga 1 bungkus peuyeum ${rp(y)} dan 1 bungkus dodol ${rp(p)}.`,`Jadi, Bu Neng membayar ${rp(c)}.`],'Kesimpulan harus menjawab semua yang ditanyakan, dengan satuan, dan tidak tertukar.'),
  ]}}
 
 function genLoket(){
@@ -269,7 +270,7 @@ function genLoket(){
   nq('laksana','Dengan cara yang sama (eliminasi y atau substitusi y ke salah satu persamaan), nilai x = …',x,`Contoh: substitusikan y ke ${fq(a1,b1,c1)}.`,'Rp'),
   nq('periksa',`Periksa persamaan I: ${a1}(${x.toLocaleString('id-ID')}) + ${b1}(${y.toLocaleString('id-ID')}) = …`,c1,'Hasilnya harus sama dengan bayar rombongan A.','Rp'),
   nq('periksa',`Periksa persamaan II: ${a2}(${x.toLocaleString('id-ID')}) + ${b2}(${y.toLocaleString('id-ID')}) = …`,c2,'Hasilnya harus sama dengan bayar rombongan B.','Rp'),
-  mc('periksa','Kesimpulan yang tepat adalah…',[`Jadi, harga 1 tiket dewasa ${rp(x)} dan 1 tiket anak ${rp(y)}.`,`Jadi, harga 1 tiket dewasa ${rp(y)} dan 1 tiket anak ${rp(x)}.`,`Jadi, y = ${y.toLocaleString('id-ID')}.`],'Jawab lengkap: harga tiket dewasa dan anak, jangan tertukar.'),
+  mc('periksa',`Periksa dulu di buku: masukkan x dan y ke kedua persamaan, hasilnya harus ${rp(c1)} dan ${rp(c2)}. Kesimpulan yang tepat adalah…`,[`Jadi, harga 1 tiket dewasa ${rp(x)} dan 1 tiket anak ${rp(y)}.`,`Jadi, harga 1 tiket dewasa ${rp(y)} dan 1 tiket anak ${rp(x)}.`,`Jadi, y = ${y.toLocaleString('id-ID')}.`],'Jawab lengkap: harga tiket dewasa dan anak, jangan tertukar.'),
  ]}}
 
 function genLeuit(){
@@ -286,7 +287,7 @@ function genLeuit(){
   nq('laksana','dan y = …',q,'Lihat titik pertemuan kedua garis.'),
   nq('periksa',`Periksa persamaan 1: ${p} + ${q} = …`,s,'Harus sama dengan petunjuk 1.'),
   nq('periksa',`Periksa persamaan 2: ${p} − ${q} = …`,d,'Harus sama dengan petunjuk 2 (perhatikan tanda negatif).'),
-  mc('periksa','Kesimpulan yang tepat adalah…',[`Jadi, pusaka ada di titik (${p}, ${q}): ${p} langkah ke timur dan ${q} langkah ke utara.`,`Jadi, pusaka ada di titik (${q}, ${p}).`,`Jadi, pusaka ada di titik (${s}, ${d}).`],'Pasangan berurutan ditulis (x, y): x dulu, lalu y.'),
+  mc('periksa',`Periksa: ${p} + ${q} = ${s} ✓ dan ${p} − ${q} = ${d} ✓. Kesimpulan yang tepat adalah…`,[`Jadi, pusaka ada di titik (${p}, ${q}): ${p} langkah ke timur dan ${q} langkah ke utara.`,`Jadi, pusaka ada di titik (${q}, ${p}).`,`Jadi, pusaka ada di titik (${s}, ${d}).`],'Pasangan berurutan ditulis (x, y): x dulu, lalu y.'),
  ]}}
 
 function sys(type){
@@ -300,11 +301,33 @@ function genJembatan(){
  return{title:'Jembatan Awi: Pilih Papan yang Kuat',npc:'Kang Asep',story:'Jembatan awi punya 3 baris papan. Di tiap baris, hanya papan dengan jawaban benar yang kuat diinjak! Tentukan banyak penyelesaian setiap SPLDV. Gunakan gradien atau cek kelipatan.',
  tasks:types.map((t,i)=>{const o=[lab[t],...Object.keys(lab).filter(k=>k!==t).map(k=>lab[k])];return mc('pahami',`Baris papan ${i+1}: ${sys(t)}. Banyak penyelesaiannya…`,o,why[t])})}}
 
+
+const KEEP={pasar:[2,3,6,7,10],loket:[2,5,6,7,10],leuit:[1,2,4,5,6,9]};
+const box=(t)=>`<div class="story">${t}</div>`;
+const MATERI={
+pasar:[
+ `<h3>Ingat dulu</h3><p>Penyelesaian SPLDV adalah pasangan berurutan <b>(x, y)</b> yang memenuhi <b>kedua</b> persamaan sekaligus.</p><p><b>Metode substitusi</b> artinya "mengganti": salah satu variabel dinyatakan dalam variabel lain, lalu dimasukkan ke persamaan yang lain.</p>`,
+ `<h3>Contoh: kebun sayur</h3><p>Lebar kebun 4 m kurang dari panjangnya, kelilingnya 52 m.</p><span class="eq">l = p − 4</span> <span class="eq">2l + 2p = 52</span><ol><li>Persamaan pertama sudah berbentuk <b>l = …</b></li><li>Substitusikan ke persamaan kedua: 2(p − 4) + 2p = 52 → 4p − 8 = 52 → 4p = 60 → <b>p = 15</b></li><li>Masukkan p = 15 ke l = p − 4 → <b>l = 11</b></li></ol><p>Periksa: 2(11) + 2(15) = 22 + 30 = 52 ✓</p>`,
+ `<h3>Awas salah!</h3><p>Hasil substitusi harus dimasukkan ke persamaan <b>yang lain</b>, bukan ke persamaan yang sama. Jangan lupa <b>tanda kurung</b>: 2(p − 4) = 2p − 8, bukan 2p − 4.</p>`],
+loket:[
+ `<h3>Ide eliminasi</h3><p>Bayangkan dua timbangan yang sama-sama seimbang. Kalau isi timbangan kedua dikurangkan dari timbangan pertama, hasilnya tetap seimbang. Begitu juga persamaan: kita boleh <b>mengurangkan atau menjumlahkan</b> dua persamaan, dan boleh <b>mengalikan kedua ruas</b> dengan bilangan yang sama.</p><p>Tujuannya: <b>menghilangkan (mengeliminasi)</b> satu variabel.</p>`,
+ `<h3>Contoh</h3><span class="eq">3x + 7y = 5</span> <span class="eq">5x − 2y = 22</span><p><b>Eliminasi x:</b> kalikan persamaan I dengan 5 dan persamaan II dengan 3 → 15x + 35y = 25 dan 15x − 6y = 66. Kurangkan → 41y = −41 → <b>y = −1</b>.</p><p><b>Eliminasi y:</b> kalikan persamaan I dengan 2 dan persamaan II dengan 7 → 6x + 14y = 10 dan 35x − 14y = 154. Jumlahkan → 41x = 164 → <b>x = 4</b>.</p><p>Penyelesaian: (4, −1).</p>`,
+ `<h3>Tips</h3><ul><li>Koefisien sama dan tandanya sama → <b>kurangkan</b>.</li><li>Koefisien sama tetapi tandanya berlawanan → <b>jumlahkan</b>.</li><li>Teliti saat mengurangkan, terutama tanda negatif.</li></ul>`],
+leuit:[
+ `<h3>Satu persamaan, banyak jawaban</h3><p>Veronika membeli beras merah (Rp20.000/kg) dan tepung terigu (Rp10.000/kg) seharga Rp120.000. Jika x = berat beras merah dan y = berat terigu:</p><span class="eq">20.000x + 10.000y = 120.000</span><table><tr><th>x (kg)</th><td>0</td><td>1</td><td>2</td><td>4</td></tr><tr><th>y (kg)</th><td>12</td><td>10</td><td>8</td><td>4</td></tr></table><p>Pasangan yang memenuhi ada banyak. Jika digambar, titik-titiknya membentuk <b>garis lurus</b>.</p>`,
+ `<h3>Dua persamaan = dua garis</h3><p>SPLDV terdiri atas dua persamaan, jadi grafiknya dua garis. Penyelesaiannya adalah <b>titik potong</b> kedua garis.</p><p><b>Langkah metode grafik:</b></p><ol><li>Gambar grafik kedua persamaan pada satu bidang Kartesius.</li><li>Tentukan perkiraan titik potongnya.</li><li>Periksa kembali dengan memasukkan nilai x dan y ke setiap persamaan.</li></ol><p>Tips menggambar: cari titik potong sumbu. Pakai x = 0 untuk mencari y, dan y = 0 untuk mencari x.</p>`],
+jembatan:[
+ `<h3>Berapa banyak penyelesaiannya?</h3><ul><li><b>Garis berpotongan</b> (gradien berbeda) → tepat satu penyelesaian.</li><li><b>Garis sejajar</b> (gradien sama, konstanta berbeda) → tidak memiliki penyelesaian.</li><li><b>Garis berimpit</b> (persamaan yang satu kelipatan yang lain) → tak hingga penyelesaian, tetapi tidak semua titik (x, y) adalah penyelesaiannya.</li></ul>`,
+ `<h3>Cara cepat mengecek</h3><p>Bandingkan persamaan kedua dengan persamaan pertama:</p><ul><li><span class="eq">x + y = 5</span> dan <span class="eq">x − y = 1</span>: koefisien tidak sebanding → <b>tepat satu</b> (yaitu (3, 2)).</li><li><span class="eq">x + 2y = 4</span> dan <span class="eq">2x + 4y = 10</span>: koefisien x dan y dikali 2, tetapi 4 × 2 = 8 ≠ 10 → <b>tidak ada</b> (sejajar).</li><li><span class="eq">x + 2y = 4</span> dan <span class="eq">2x + 4y = 8</span>: semuanya dikali 2 → <b>tak hingga</b> (berimpit).</li></ul>`]};
+function showMateri(k){const sl=MATERI[M.id],c=$('misCard');
+ c.innerHTML=`<h2>📖 Jelajah Materi: ${esc(M.title)}</h2><p class="small">Bagian ${k+1} dari ${sl.length}</p>${box(sl[k])}<div class="row">${k>0?'<button class="ghost" id="mPrev">◀ Sebelumnya</button>':''}${k<sl.length-1?'<button id="mNext">Lanjut ▶</button>':`<button id="mGo2">Mulai Tantangan (${M.tasks.length} soal) ▶</button>`}</div>`;
+ if(k>0)$('mPrev').onclick=()=>showMateri(k-1);if(k<sl.length-1)$('mNext').onclick=()=>showMateri(k+1);else $('mGo2').onclick=renderTask}
+
 const GEN={pasar:genPasar,loket:genLoket,leuit:genLeuit,jembatan:genJembatan};
 let M=null;
-function openMission(id){const n=NPC.find(n=>n.id===id);M=Object.assign(GEN[id](),{id,i:0,err:0});
- $('misCard').innerHTML=`<h2>${esc(M.title)}</h2><p><b>${esc(n.name)}</b> (${esc(n.role)}): "Sampurasun, ${esc(S.name)}! Bantu aku, ya."</p><div class="story">${M.story}</div><p class="small">Salin soal ini ke buku tulis, kerjakan sendiri, lalu lewati gerbangnya satu per satu.</p><div class="row"><button id="mGo">Masuk Gerbang ▶</button><button class="ghost" data-x>Nanti saja</button></div>`;
- $('mis').classList.add('on');$('mGo').onclick=renderTask;$('misCard').querySelector('[data-x]').onclick=()=>$('mis').classList.remove('on')}
+function openMission(id){const n=NPC.find(n=>n.id===id);M=Object.assign(GEN[id](),{id,i:0,err:0});if(KEEP[id])M.tasks=KEEP[id].map(i=>M.tasks[i]);if(id==='loket')M.tasks[1]=Object.assign({},M.tasks[1],{stage:'rencana'});
+ $('misCard').innerHTML=`<h2>${esc(M.title)}</h2><p><b>${esc(n.name)}</b> (${esc(n.role)}): "Sampurasun, ${esc(S.name)}! Bantu aku, ya."</p><div class="story">${M.story}</div><p class="small">Salin soal ini ke buku tulis, kerjakan sendiri, lalu lewati gerbangnya satu per satu.</p><div class="row"><button id="mMat">📖 Jelajah Materi dulu</button><button class="alt" id="mGo">Langsung Tantangan ▶</button><button class="ghost" data-x>Nanti saja</button></div>`;
+ $('mis').classList.add('on');$('mGo').onclick=renderTask;$('mMat').onclick=()=>showMateri(0);$('misCard').querySelector('[data-x]').onclick=()=>$('mis').classList.remove('on')}
 function gatesHTML(stage){const idx=GATES.findIndex(g=>g[0]===stage);return`<div class="gates">${GATES.map((g,i)=>`<div class="gate ${i<idx?'ok':i===idx?'now':''}">${g[1]}</div>`).join('')}</div>`}
 function wrong(task,msg){S.err[task.stage]++;M.err++;save();const f=$('fb');f.className='fb bad';f.innerHTML='❌ Belum tepat. '+msg}
 function right(){if(M.lock)return;M.lock=true;$('misCard').querySelectorAll('.opts button,.pad button,#ok').forEach(b=>b.disabled=true);const f=$('fb');f.className='fb good';f.textContent='✅ Benar!';setTimeout(()=>{M.i++;M.i<M.tasks.length?renderTask():finish()},650)}
